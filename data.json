@@ -1,0 +1,12 @@
+{
+  "pointsTable": [
+    { "pos": 1, "team": "Pali Warriors", "p": 4, "w": 4, "l": 0, "pts": 8, "nrr": "+2.45" },
+    { "pos": 2, "team": "Birasini Blasters", "p": 4, "w": 3, "l": 1, "pts": 6, "nrr": "+1.20" },
+    { "pos": 3, "team": "Marwar Mavericks", "p": 4, "w": 2, "l": 2, "pts": 4, "nrr": "-0.15" },
+    { "pos": 4, "team": "Desert Kings", "p": 4, "w": 1, "l": 3, "pts": 2, "nrr": "-1.50" }
+  ],
+  "schedule": [
+    { "date": "15 Oct 2026", "team1": "Pali Warriors", "team2": "Birasini Blasters", "time": "7:30 PM | Pali Stadium", "status": "LIVE" },
+    { "date": "18 Oct 2026", "team1": "Marwar Mavericks", "team2": "Desert Kings", "time": "7:30 PM | Pali Stadium", "status": "Upcoming" }
+  ]
+}

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PPL Admin Panel</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            background: #0f172a; 
+            color: white; 
+            padding: 20px;
+        }
+        .container { max-width: 1200px; margin: auto; }
+        h1 { color: #f59e0b; margin-bottom: 20px; text-align: center; }
+        h2 { color: #fbbf24; margin: 30px 0 15px; border-bottom: 2px solid #f59e0b; padding-bottom: 5px; }
+        .login-box, .panel { 
+            background: #1e293b; 
+            padding: 30px; 
+            border-radius: 10px; 
+            margin-bottom: 20px;
+        }
+        input, textarea, button {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 5px;
+            border: 1px solid #334155;
+            background: #0f172a;
+            color: white;
+            font-size: 14px;
+        }
+        button {
+            background: #f59e0b;
+            color: #0f172a;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+        }
+        button:hover { background: #d97706; }
+        .hidden { display: none; }
+        label { display: block; margin-top: 10px; color: #fbbf24; font-size: 14px; }
+        .success { 
+            background: #22c55e; 
+            color: white; 
+            padding: 10px; 
+            border-radius: 5px; 
+            margin: 10px 0;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏏 PPL Admin Panel</h1>
+        
+        <!-- Login Box -->
+        <div class="login-box" id="loginBox">
+            <h2>Login</h2>
+            <input type="password" id="password" placeholder="Admin Password">
+            <button onclick="login()">Login</button>
+        </div>
+
+        <!-- Admin Panel -->
+        <div class="panel hidden" id="adminPanel">
+            <div id="msg"></div>
+            
+            <h2>Points Table Update</h2>
+            <label>Paste Points Table JSON:</label>
+            <textarea id="pointsData" rows="12" placeholder='[{"pos":1,"team":"Pali Warriors","p":4,"w":4,"l":0,"pts":8,"nrr":"+2.45"}]'></textarea>
+            <button onclick="updatePoints()">Update Points Table</button>
+
+            <h2>Schedule Update</h2>
+            <label>Paste Schedule JSON:</label>
+            <textarea id="scheduleData" rows="8" placeholder='[{"date":"15 Oct 2026","team1":"Pali Warriors","team2":"Birasini Blasters","time":"7:30 PM","status":"LIVE"}]'></textarea>
+            <button onclick="updateSchedule()">Update Schedule</button>
+
+            <button style="background:#ef4444;margin-top:30px" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <script>
+        const ADMIN_PASS = "ppl2026"; // Ye password change kar lena
+        
+        function login() {
+            if(document.getElementById('password').value === ADMIN_PASS) {
+                document.getElementById('loginBox').classList.add('hidden');
+                document.getElementById('adminPanel').classList.remove('hidden');
+                loadCurrentData();
+            } else {
+                alert('Galat Password!');
+            }
+        }
+
+        function logout() {
+            document.getElementById('loginBox').classList.remove('hidden');
+            document.getElementById('adminPanel').classList.add('hidden');
+            document.getElementById('password').value = '';
+        }
+
+        async function loadCurrentData() {
+            const points = await fetch('/api/points').then(r => r.json());
+            const schedule = await fetch('/api/schedule').then(r => r.json());
+            document.getElementById('pointsData').value = JSON.stringify(points, null, 2);
+            document.getElementById('scheduleData').value = JSON.stringify(schedule, null, 2);
+        }
+
+        async function updatePoints() {
+            try {
+                const data = JSON.parse(document.getElementById('pointsData').value);
+                const res = await fetch('/api/points/update', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+                showMsg(result.message);
+            } catch(e) {
+                alert('JSON galat hai! Check karo');
+            }
+        }
+
+        async function updateSchedule() {
+            try {
+                const data = JSON.parse(document.getElementById('scheduleData').value);
+                const res = await fetch('/api/schedule/update', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+                showMsg(result.message);
+            } catch(e) {
+                alert('JSON galat hai! Check karo');
+            }
+        }
+
+        function showMsg(text) {
+            const msg = document.getElementById('msg');
+            msg.innerHTML = `<div class="success">${text}</div>`;
+            setTimeout(() => msg.innerHTML = '', 3000);
+        }
+    </script>
+</body>
+</html>
